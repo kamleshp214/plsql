@@ -247,6 +247,92 @@
             font-size: 0.9rem;
         }
 
+        /* DAILY WIDGET */
+        .daily-widget-card {
+            background: linear-gradient(135deg, rgba(17, 22, 37, 0.9), rgba(26, 33, 51, 0.9));
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-widget-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--accent-teal), var(--accent-blue));
+        }
+
+        .daily-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .daily-title h3 {
+            font-size: 1.1rem;
+            color: var(--accent-blue);
+            margin-bottom: 0.2rem;
+        }
+
+        .streak-badge {
+            background: rgba(255, 175, 204, 0.1);
+            color: var(--accent-pink);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 175, 204, 0.2);
+        }
+
+        .daily-task-list {
+            list-style: none;
+            margin-bottom: 1rem;
+        }
+
+        .daily-task-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .daily-task-item:hover {
+            color: var(--text-main);
+        }
+
+        .daily-task-checkbox {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
+
+        .daily-task-item.done {
+            text-decoration: line-through;
+            color: rgba(148, 163, 184, 0.5);
+        }
+
+        .daily-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .daily-focus-line {
+            font-size: 0.85rem;
+            color: var(--accent-purple);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
         /* MODULE CARD */
         .module-card {
             background: var(--bg-card);
@@ -391,6 +477,81 @@
         .concept-text li {
             margin-bottom: 0.5rem;
         }
+
+        /* PYQ CARD STYLES */
+        .pyq-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .pyq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .pyq-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+
+        .difficulty-tag {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .difficulty-tag.Easy { background: rgba(46, 196, 182, 0.2); color: var(--accent-green); }
+        .difficulty-tag.Medium { background: rgba(255, 175, 204, 0.2); color: var(--accent-pink); }
+        .difficulty-tag.Hard { background: rgba(239, 71, 111, 0.2); color: #ef476f; }
+
+        .pyq-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .pyq-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .pyq-btn:hover { border-color: var(--accent-blue); color: var(--text-main); }
+
+        .pyq-input {
+            width: 100%;
+            background: #0d1117;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-code);
+            font-family: 'Fira Code', monospace;
+            padding: 1rem;
+            margin-top: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+        .pyq-input:focus { outline: none; border-color: var(--accent-teal); }
+
+        .pyq-hint, .pyq-solution {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none; /* Hidden by default */
+        }
+        .pyq-hint { background: rgba(255, 255, 0, 0.05); border-left: 3px solid #f1c40f; color: #f9e79f; }
+        .pyq-solution { background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-subtle); }
 
         /* CODE BLOCKS */
         .code-wrapper {
@@ -567,6 +728,9 @@
                     "Consistency is the only algorithm that matters." — Let's crack this interview!
                 </div>
                 
+                <!-- Daily Task Widget -->
+                <div id="daily-widget-container"></div>
+
                 <!-- Dynamic Module Content injected here -->
                 <div id="module-container"></div>
             </div>
@@ -895,16 +1059,150 @@ WHERE ROWID > (
                     options: ["PRIMARY KEY", "ROWID", "INDEX_ID", "UNIQUE_ID"],
                     answer: 1
                 }
+            },
+            {
+                id: 11,
+                title: "11. Views & Materialized Views",
+                oneLiner: "Present data cleanly, hide complexity.",
+                concept: `
+                    <p><strong>Views</strong> are virtual tables based on the result-set of an SQL statement. They contain no data themselves.</p>
+                    <p><strong>Benefits:</strong></p>
+                    <ul>
+                        <li><strong>Security:</strong> Restrict access to specific columns/rows.</li>
+                        <li><strong>Abstraction:</strong> Hide complex joins behind a simple name.</li>
+                        <li><strong>Update rules:</strong> Use INSTEAD OF triggers for complex view updates.</li>
+                    </ul>
+                    <p><strong>Materialized Views (MViews):</strong></p>
+                    <p>Unlike standard views, MViews <strong>physically store data</strong> (cache the result). They are used to improve performance for complex queries on large datasets (Data Warehousing).</p>
+                `,
+                code: `-- Standard View
+CREATE OR REPLACE VIEW v_emp_dept AS
+SELECT e.first_name, d.department_name
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id;
+
+-- Query the View
+SELECT * FROM v_emp_dept;
+
+-- Materialized View (Stores data)
+CREATE MATERIALIZED VIEW mv_sales_summary
+BUILD IMMEDIATE
+REFRESH COMPLETE ON DEMAND
+AS
+SELECT region, SUM(amount) as total_sales
+FROM sales
+GROUP BY region;
+
+-- Refresh data manually
+BEGIN
+    DBMS_MVIEW.REFRESH('mv_sales_summary');
+END;`,
+                tip: "Key interview question: 'Difference between View and Materialized View?' Answer: 'Standard Views do not store data (query runs every time); Materialized Views store data physically and need refreshing.'",
+                quiz: {
+                    question: "Which object physically stores data to improve performance?",
+                    options: ["Standard View", "Materialized View", "Inline View", "System View"],
+                    answer: 1
+                }
+            },
+            {
+                id: 12,
+                title: "12. Oracle & Impetus PYQs",
+                oneLiner: "Real battleground questions.",
+                type: 'pyq', // Marker for special rendering
+                concept: "", // Will be dynamically generated
+                code: `-- See individual solutions inside`,
+                tip: "In Impetus interviews, always start with 'I will use a cursor/collection to handle bulk data' before writing code.",
+                quiz: {
+                    question: "What is the best way to handle row-by-row processing for 1 million records?",
+                    options: ["Simple Loop", "Cursor FOR Loop", "BULK COLLECT & FORALL", "Recursive Query"],
+                    answer: 2
+                },
+                pyqs: [
+                    {
+                        id: "pyq1",
+                        title: "1. Remove Duplicates (High Frequency)",
+                        difficulty: "Medium",
+                        question: "Write a query to delete duplicate records from a table `Employee` based on `emp_name` and `dept_id`, keeping only the one with the lowest `rowid`.",
+                        hint: "Use `ROWID` or `RANK()` window function. The ROWID approach is the classic Oracle interview answer.",
+                        solution: `DELETE FROM employee A
+WHERE ROWID > (
+    SELECT MIN(ROWID) 
+    FROM employee B
+    WHERE A.emp_name = B.emp_name 
+    AND A.dept_id = B.dept_id
+);`
+                    },
+                    {
+                        id: "pyq2",
+                        title: "2. Nth Highest Salary",
+                        difficulty: "Easy",
+                        question: "Write a query to find the 3rd highest salary from the Employee table without using `LIMIT` or `TOP`.",
+                        hint: "Use `DENSE_RANK() OVER (ORDER BY salary DESC)` inside a subquery/CTE.",
+                        solution: `SELECT * FROM (
+    SELECT emp_name, salary, 
+           DENSE_RANK() OVER (ORDER BY salary DESC) as rnk
+    FROM employees
+) WHERE rnk = 3;`
+                    },
+                    {
+                        id: "pyq3",
+                        title: "3. Audit Trigger",
+                        difficulty: "Medium",
+                        question: "Create a trigger that logs the old and new salary into an `audit_table` whenever an employee's salary is updated.",
+                        hint: "This requires a `BEFORE` or `AFTER UPDATE` row-level trigger. Use `:OLD` and `:NEW` pseudo-records.",
+                        solution: `CREATE OR REPLACE TRIGGER trg_sal_audit
+AFTER UPDATE OF salary ON employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_table (emp_id, old_sal, new_sal, update_date)
+    VALUES (:OLD.employee_id, :OLD.salary, :NEW.salary, SYSDATE);
+END;`
+                    },
+                    {
+                        id: "pyq4",
+                        title: "4. Department Wise Total (Stored Proc)",
+                        difficulty: "Hard",
+                        question: "Write a stored procedure that accepts a `dept_id` and returns the total salary of that department via an OUT parameter. Handle the case where the department ID is invalid.",
+                        hint: "Use `SELECT SUM... INTO`. Wrap it in a `BEGIN-EXCEPTION-END` block to handle `NO_DATA_FOUND`.",
+                        solution: `CREATE OR REPLACE PROCEDURE get_dept_total(
+    p_dept_id IN NUMBER, 
+    p_total_sal OUT NUMBER
+) IS
+BEGIN
+    SELECT SUM(salary) INTO p_total_sal
+    FROM employees
+    WHERE department_id = p_dept_id;
+
+    IF p_total_sal IS NULL THEN
+        p_total_sal := 0;
+    END IF;
+EXCEPTION
+    WHEN OTHERS THEN
+        p_total_sal := -1; -- Error code
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;`
+                    },
+                    {
+                        id: "pyq5",
+                        title: "5. Find Employees Joined in Last 30 Days",
+                        difficulty: "Easy",
+                        question: "Write a query to fetch all employees who joined in the last 30 days.",
+                        hint: "Use basic date arithmetic: `hire_date > SYSDATE - 30`.",
+                        solution: `SELECT * FROM employees
+WHERE hire_date >= SYSDATE - 30;`
+                    }
+                ]
             }
         ];
 
         // --- STATE MANAGEMENT ---
         let currentModuleIndex = 0;
         let completedModules = JSON.parse(localStorage.getItem('khushboo_plsql_progress')) || [];
-
+        
         // --- DOM ELEMENTS ---
         const navList = document.getElementById('nav-list');
         const moduleContainer = document.getElementById('module-container');
+        const dailyWidgetContainer = document.getElementById('daily-widget-container');
         const sidebar = document.getElementById('sidebar');
         const progressBar = document.getElementById('progress-fill');
         const progressPercent = document.getElementById('progress-percent');
@@ -912,10 +1210,134 @@ WHERE ROWID > (
 
         // --- INITIALIZATION ---
         function init() {
+            initDailyWidget();
             renderSidebar();
             renderModule(0); // Start at orientation
             updateProgress();
         }
+
+        // --- DAILY WIDGET LOGIC ---
+        function initDailyWidget() {
+            const todayStr = new Date().toDateString();
+            const storedData = JSON.parse(localStorage.getItem('khushboo_daily_stats')) || {
+                date: todayStr,
+                streak: 0,
+                tasks: [false, false, false, false]
+            };
+
+            // Date logic
+            if (storedData.date !== todayStr) {
+                // New Day
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (storedData.date === yesterday.toDateString() && storedData.tasks.every(t => t === true)) {
+                    // Streak continues (logic simplified: requires 100% completion for streak increment)
+                    // Actually, streak usually increments when you finish for the day.
+                    // Let's assume if we are here, we are resetting for a new day.
+                    // If yesterday was fully done, we keep streak context.
+                    // We'll update streak only when *today* is finished.
+                } else {
+                    // Check if yesterday was missed. If so, reset streak? 
+                    // For simplicity, let's keep streak if previous day matched.
+                    // Or simpler: Streak = storedData.streak. If missed a day, reset to 0.
+                    const lastDate = new Date(storedData.date);
+                    const diffTime = Math.abs(new Date(todayStr) - lastDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    if (diffDays > 1) storedData.streak = 0;
+                }
+                
+                storedData.date = todayStr;
+                storedData.tasks = [false, false, false, false];
+                localStorage.setItem('khushboo_daily_stats', JSON.stringify(storedData));
+            }
+
+            renderDailyWidget(storedData);
+        }
+
+        function renderDailyWidget(data) {
+            if (!dailyWidgetContainer) return;
+
+            // Smart daily focus logic
+            const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+            const focusModule = modules[(dayOfYear % (modules.length - 1)) + 1]; // Skip module 0
+
+            const tasks = [
+                `Review "${focusModule.title.split(':')[0]}" concepts`,
+                "Practice 1 coding question",
+                "Recall 3 key Oracle exceptions",
+                "Visualize a Cursor lifecycle"
+            ];
+
+            const allDone = data.tasks.every(t => t);
+            const progress = (data.tasks.filter(t => t).length / tasks.length) * 100;
+
+            let html = `
+                <div class="daily-widget-card">
+                    <div class="daily-header">
+                        <div class="daily-title">
+                            <h3>📅 Revision for: ${new Date().toLocaleDateString()}</h3>
+                            <div class="daily-progress-container">
+                                <div style="width: 100px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${progress}%; height: 100%; background: var(--accent-teal); transition: width 0.3s;"></div>
+                                </div>
+                                <span>${Math.round(progress)}% Done</span>
+                            </div>
+                        </div>
+                        <span class="streak-badge">🔥 Streak: ${data.streak} Days</span>
+                    </div>
+                    
+                    <ul class="daily-task-list">
+                        ${tasks.map((task, i) => `
+                            <li class="daily-task-item ${data.tasks[i] ? 'done' : ''}" onclick="toggleDailyTask(${i})">
+                                <input type="checkbox" class="daily-task-checkbox" ${data.tasks[i] ? 'checked' : ''} onclick="event.stopPropagation(); toggleDailyTask(${i})">
+                                ${task}
+                            </li>
+                        `).join('')}
+                    </ul>
+
+                    ${allDone ? `<div style="color: var(--accent-green); font-weight: bold; animation: fadeIn 0.5s;">🎉 Khushboo, you've cleared today's PL/SQL checkpoint!</div>` : ''}
+                    
+                    <div class="daily-focus-line">
+                        🎯 Today's Focus Concept: <strong>${focusModule.title.split('. ')[1]}</strong>
+                    </div>
+                </div>
+            `;
+
+            dailyWidgetContainer.innerHTML = html;
+        }
+
+      window.toggleDailyTask = function(index) {
+    // Safeguard in case storage is empty/corrupted
+    const todayStr = new Date().toDateString();
+    let data = JSON.parse(localStorage.getItem('khushboo_daily_stats')) || {
+        date: todayStr,
+        streak: 0,
+        tasks: [false, false, false, false]
+    };
+
+    // If somehow date changed but widget wasn't re-init, keep things consistent
+    if (data.date !== todayStr) {
+        data.date = todayStr;
+        data.tasks = [false, false, false, false];
+    }
+
+    const wasAllDone = data.tasks.every(t => t);   // state *before* toggle
+
+    // Toggle the clicked task
+    data.tasks[index] = !data.tasks[index];
+
+    const isNowAllDone = data.tasks.every(t => t); // state *after* toggle
+
+    // Only increment streak when moving from "not all done" → "all done"
+    if (!wasAllDone && isNowAllDone) {
+        data.streak = (data.streak || 0) + 1;
+    }
+
+    localStorage.setItem('khushboo_daily_stats', JSON.stringify(data));
+    renderDailyWidget(data);
+}
+
 
         // --- RENDER SIDEBAR ---
         function renderSidebar() {
@@ -923,37 +1345,33 @@ WHERE ROWID > (
             navList.innerHTML = '';
             modules.forEach((mod, index) => {
                 const li = document.createElement('li');
-                // Accessibility: Make it keyboard focusable and identify as a button/link
                 li.setAttribute('tabindex', '0'); 
                 li.setAttribute('role', 'button');
                 li.setAttribute('aria-label', `Module ${index}: ${mod.title}`);
                 
-                // Add aria-current for the active item
                 if (index === currentModuleIndex) {
                     li.setAttribute('aria-current', 'true');
                 }
 
                 li.className = `nav-item ${index === currentModuleIndex ? 'active' : ''} ${completedModules.includes(mod.id) ? 'completed' : ''}`;
                 
-                // Click handler
                 li.onclick = () => {
                     currentModuleIndex = index;
                     renderModule(index);
-                    renderSidebar(); // re-render to update active class
-                    if(window.innerWidth <= 768) toggleSidebar(); // Close mobile menu
+                    renderSidebar();
+                    if(window.innerWidth <= 768) toggleSidebar();
                 };
 
-                // Keyboard handler for Enter or Space
                 li.onkeydown = (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault(); // Prevent page scroll on Space
+                        e.preventDefault();
                         li.click();
                     }
                 };
                 
                 li.innerHTML = `
                     <div class="status-dot"></div>
-                    <span>${mod.title.split(':')[0]}</span> <!-- Short title -->
+                    <span>${mod.title.split(':')[0]}</span> 
                 `;
                 navList.appendChild(li);
             });
@@ -966,11 +1384,53 @@ WHERE ROWID > (
             const mod = modules[index];
             const isDone = completedModules.includes(mod.id);
             
-            // Scroll top on module switch
             if (contentArea) contentArea.scrollTop = 0;
             
-            // Syntax Highlighting (Simulated)
+            // Syntax Highlighting
             const highlightedCode = syntaxHighlight(mod.code);
+
+            // Special Rendering for PYQ Module
+            let conceptContent = mod.concept;
+            if (mod.type === 'pyq' && mod.pyqs) {
+                conceptContent = `
+                    <p>Khushboo, these questions are designed to mimic real interview scenarios. Type your logic first, then check the solution.</p>
+                    <div class="pyq-list">
+                        ${mod.pyqs.map((q) => {
+                            const savedAnswer = localStorage.getItem(`khushboo_pyq_answer_${q.id}`) || '';
+                            const highlightedSolution = syntaxHighlight(q.solution);
+                            return `
+                                <div class="pyq-card">
+                                    <div class="pyq-header">
+                                        <span class="pyq-title">${q.title}</span>
+                                        <span class="difficulty-tag ${q.difficulty}">${q.difficulty}</span>
+                                    </div>
+                                    <div class="pyq-body">
+                                        <p>${q.question}</p>
+                                        <textarea class="pyq-input" 
+                                            placeholder="Type your PL/SQL logic or code here..."
+                                            oninput="savePyqInput('${q.id}', this.value)">${savedAnswer}</textarea>
+                                        
+                                        <div class="pyq-actions">
+                                            <button type="button" class="pyq-btn" onclick="togglePyqHint('${q.id}')">💡 Hint</button>
+                                            <button type="button" class="pyq-btn" onclick="togglePyqSolution('${q.id}')">👁️ Show Solution</button>
+                                        </div>
+
+                                        <div id="hint-${q.id}" class="pyq-hint">
+                                            <strong>Hint:</strong> ${q.hint}
+                                        </div>
+                                        <div id="sol-${q.id}" class="pyq-solution">
+                                            <pre>${highlightedSolution}</pre>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (!conceptContent.startsWith('<p>')) {
+                // Basic check to ensure content is wrapped if raw string
+                conceptContent = `<div class="concept-text">${conceptContent}</div>`;
+            }
 
             const html = `
                 <div class="module-card">
@@ -993,7 +1453,7 @@ WHERE ROWID > (
                         </div>
 
                         <div id="tab-concept" class="tab-content active">
-                            <div class="concept-text">${mod.concept}</div>
+                            <div class="concept-text">${conceptContent}</div>
                         </div>
 
                         <div id="tab-code" class="tab-content">
@@ -1031,28 +1491,34 @@ WHERE ROWID > (
             moduleContainer.innerHTML = html;
         }
 
+        // --- PYQ HELPER FUNCTIONS ---
+        window.savePyqInput = function(id, val) {
+            localStorage.setItem(`khushboo_pyq_answer_${id}`, val);
+        }
+
+        window.togglePyqHint = function(id) {
+            const el = document.getElementById(`hint-${id}`);
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
+        window.togglePyqSolution = function(id) {
+            const el = document.getElementById(`sol-${id}`);
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
         // --- TAB LOGIC ---
         window.switchTab = function(tabName) {
-            // We map the incoming tabName string (e.g., 'concept') to the specific index of the tab button.
-            // This allows us to highlight the correct button (0: concept, 1: code, 2: tip, 3: quiz).
             const tabMap = { 'concept': 0, 'code': 1, 'tip': 2, 'quiz': 3 };
             const targetIndex = tabMap[tabName];
 
-            // 1. Manage Buttons
             const buttons = document.querySelectorAll('.tab-btn');
-            // Remove 'active' class from all buttons to reset state
             buttons.forEach(btn => btn.classList.remove('active'));
             
-            // Add 'active' class only to the clicked button using the mapped index
             if (buttons[targetIndex]) {
                 buttons[targetIndex].classList.add('active');
             }
 
-            // 2. Manage Content
-            // Hide all tab content sections
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            // Find and show the specific content div matching the requested tab name
             const targetContent = document.getElementById(`tab-${tabName}`);
             if (targetContent) {
                 targetContent.classList.add('active');
@@ -1064,7 +1530,6 @@ WHERE ROWID > (
             const feedback = document.getElementById('quiz-feedback');
             const options = document.querySelectorAll('.quiz-option');
             
-            // Disable clicks
             if(options) options.forEach(opt => opt.onclick = null);
 
             if (selected === correct) {
@@ -1075,7 +1540,7 @@ WHERE ROWID > (
                 }
             } else {
                 element.classList.add('wrong');
-                if(options && options[correct]) options[correct].classList.add('correct'); // Show correct one
+                if(options && options[correct]) options[correct].classList.add('correct');
                 if(feedback) {
                     feedback.innerText = "Oops! Check the logic again. 👇";
                     feedback.style.color = "#ef476f";
@@ -1085,14 +1550,12 @@ WHERE ROWID > (
 
         // --- PROGRESS & LOCAL STORAGE ---
         window.toggleComplete = function(id) {
-            // Visual feedback element reference (the button itself)
             const btn = document.querySelector('.mark-done-btn');
 
             if (completedModules.includes(id)) {
                 completedModules = completedModules.filter(m => m !== id);
             } else {
                 completedModules.push(id);
-                // Feedback: Show "Saved!" briefly if marking as done
                 if(btn) btn.innerText = "✓ Saved!";
             }
             localStorage.setItem('khushboo_plsql_progress', JSON.stringify(completedModules));
@@ -1100,8 +1563,6 @@ WHERE ROWID > (
             updateProgress();
             renderSidebar();
             
-            // If we marked it as done, wait a moment to show "Saved!", then re-render module to update button state properly
-            // Re-rendering will apply the .completed class which triggers the CSS animation
             if (completedModules.includes(id)) {
                 setTimeout(() => {
                     renderModule(currentModuleIndex);
@@ -1120,7 +1581,6 @@ WHERE ROWID > (
 
         // --- UTILS ---
         window.copyCode = function() {
-            // Get raw text from data, not innerHTML to avoid HTML tags
             const rawCode = modules[currentModuleIndex].code;
             navigator.clipboard.writeText(rawCode).then(() => {
                 const btn = document.querySelector('.copy-btn');
@@ -1141,7 +1601,6 @@ WHERE ROWID > (
             
             const term = searchInput.value.toLowerCase();
             
-            // Improvement: If search is cleared or too short, reset to home
             if (term.length < 2) {
                 if (currentModuleIndex !== 0) {
                     currentModuleIndex = 0;
@@ -1151,12 +1610,21 @@ WHERE ROWID > (
                 return;
             }
 
-            // Find first module containing term
-            const foundIndex = modules.findIndex(m => 
-                m.title.toLowerCase().includes(term) || 
-                m.concept.toLowerCase().includes(term) ||
-                m.code.toLowerCase().includes(term)
-            );
+            const foundIndex = modules.findIndex(m => {
+                // Basic text search
+                let match = m.title.toLowerCase().includes(term) || 
+                            m.concept.toLowerCase().includes(term) ||
+                            m.code.toLowerCase().includes(term);
+                
+                // Deep search in PYQs
+                if (!match && m.pyqs) {
+                    match = m.pyqs.some(q => 
+                        q.title.toLowerCase().includes(term) || 
+                        q.question.toLowerCase().includes(term)
+                    );
+                }
+                return match;
+            });
 
             if (foundIndex !== -1) {
                 currentModuleIndex = foundIndex;
@@ -1164,7 +1632,6 @@ WHERE ROWID > (
                 renderSidebar();
             } else {
                 if(moduleContainer) {
-                    // Feedback if no module found
                     moduleContainer.innerHTML = `
                         <div class="module-card" style="text-align: center; color: var(--text-muted);">
                             <h3>No matching module found...</h3>
@@ -1177,27 +1644,21 @@ WHERE ROWID > (
 
         // --- SIMPLE SYNTAX HIGHLIGHTER ---
         function syntaxHighlight(code) {
-            // This is a basic regex-based highlighter for visual effect
             let html = code
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
 
             const keywords = /\b(DECLARE|BEGIN|EXCEPTION|END|IF|THEN|ELSE|ELSIF|LOOP|WHILE|FOR|EXIT|WHEN|OPEN|FETCH|CLOSE|CREATE|OR|REPLACE|PROCEDURE|FUNCTION|RETURN|IS|AS|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|COMMIT|ROLLBACK|TRIGGER|TYPE|TABLE|OF|INDEX|BY|BULK|COLLECT|FORALL)\b/g;
-            const functions = /\b(DBMS_OUTPUT\.PUT_LINE|TO_CHAR|TO_DATE|NVL|COUNT|MIN|MAX|AVG|SUM)\b/g;
+            const functions = /\b(DBMS_OUTPUT\.PUT_LINE|TO_CHAR|TO_DATE|NVL|COUNT|MIN|MAX|AVG|SUM|ROWID|DENSE_RANK|OVER|ORDER|BY|DESC|ASC|LIMIT|TOP)\b/g;
             const numbers = /\b\d+\b/g;
             const strings = /'[^']*'/g;
             const comments = /--.*/g;
 
-            // Apply highlighting (Order matters!)
             html = html.replace(comments, match => `<span class="sh-comment">${match}</span>`);
-            
-            // Re-run safely assuming simple inputs
             html = html
                 .replace(keywords, match => `<span class="sh-keyword">${match}</span>`)
                 .replace(functions, match => `<span class="sh-func">${match}</span>`)
                 .replace(numbers, match => `<span class="sh-number">${match}</span>`);
-            
-            // Strings (handle AFTER keywords so keywords inside strings aren't colored)
             html = html.replace(strings, match => `<span class="sh-string">${match}</span>`);
 
             return html;
