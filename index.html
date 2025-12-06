@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khushboo's PL/SQL Launchpad | Impetus 2025</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Nunito:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & THEME --- */
+        :root {
+            /* Backgrounds */
+            --bg-body: #050814;
+            --bg-sidebar: #0b0f1a;
+            --bg-card: #111625;
+            --bg-input: #1a2133;
+            --bg-code: #0d1117;
+            
+            /* Text */
+            --text-main: #e0e6ed;
+            --text-muted: #94a3b8;
+            --text-code: #c9d1d9;
+
+            /* Accents - Cute & Techy */
+            --accent-pink: #ffafcc;
+            --accent-purple: #cdb4db;
+            --accent-blue: #a2d2ff;
+            --accent-teal: #4cc9f0;
+            --accent-green: #2ec4b6;
+            
+            /* UI Elements */
+            --border-radius: 16px;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --shadow-glow: 0 0 20px rgba(76, 201, 240, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--bg-input) var(--bg-body);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        code, pre {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* --- LAYOUT --- */
+        #app {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, var(--accent-pink), var(--accent-teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-tag {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent-green);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* NAVIGATION LIST */
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+            outline: none; /* We use a custom focus style below */
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+        }
+
+        .nav-item:focus-visible {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.3);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(76, 201, 240, 0.1), transparent);
+            color: var(--accent-teal);
+            border-left: 3px solid var(--accent-teal);
+        }
+
+        .nav-item.completed .status-dot {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 5px var(--accent-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--text-muted);
+        }
+
+        /* MAIN CONTENT */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 8, 20, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            color: var(--accent-purple);
+        }
+
+        .search-bar {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: var(--text-main);
+            font-family: inherit;
+            width: 250px;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-teal);
+        }
+
+        /* SCROLLABLE CONTENT AREA */
+        #content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .motivation-strip {
+            background: linear-gradient(90deg, #111625, #1a2133);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--accent-pink);
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* MODULE CARD */
+        .module-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-subtle);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .module-title {
+            color: var(--accent-teal);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .one-liner {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            background: rgba(76, 201, 240, 0.05);
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        /* MARK DONE BUTTON */
+        .mark-done-btn {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mark-done-btn:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        /* Success Animation for Mark Done */
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        .mark-done-btn.completed {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #000;
+            /* Apply a subtle pop animation when class is added */
+            animation: popSuccess 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* TABS SYSTEM */
+        .tabs-container {
+            margin-top: 2rem;
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 0;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-pink);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-pink);
+        }
+
+        /* TAB CONTENT */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-5px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* CONCEPT TEXT */
+        .concept-text {
+            line-height: 1.7;
+            color: var(--text-main);
+        }
+        .concept-text strong {
+            color: var(--accent-blue);
+        }
+        .concept-text ul {
+            margin-left: 1.5rem;
+            margin-top: 1rem;
+        }
+        .concept-text li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* CODE BLOCKS */
+        .code-wrapper {
+            background: var(--bg-code);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            margin-top: 1rem;
+        }
+
+        .code-header {
+            background: #161b22;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: color 0.2s;
+        }
+        .copy-btn:hover { color: var(--accent-teal); }
+
+        pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            color: var(--text-code);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Custom Syntax Highlighting Classes (Simulated via JS) */
+        .sh-keyword { color: #ff7b72; font-weight: bold; } /* Pink/Red */
+        .sh-func { color: #d2a8ff; } /* Purple */
+        .sh-string { color: #a5d6ff; } /* Light Blue */
+        .sh-comment { color: #8b949e; font-style: italic; } /* Gray */
+        .sh-number { color: #79c0ff; } /* Blue */
+
+        /* INTERVIEW TIP CARD */
+        .interview-tip-card {
+            background: rgba(255, 175, 204, 0.05);
+            border-left: 4px solid var(--accent-pink);
+            padding: 1.5rem;
+            border-radius: 0 12px 12px 0;
+        }
+        .interview-tip-card h4 { color: var(--accent-pink); margin-bottom: 1rem; }
+
+        /* QUIZ */
+        .quiz-container {
+            background: var(--bg-input);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .quiz-option {
+            display: block;
+            padding: 12px;
+            margin: 8px 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            text-align: left;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent-teal);
+            background: rgba(76, 201, 240, 0.05);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--accent-green);
+            background: rgba(46, 196, 182, 0.1);
+        }
+
+        .quiz-option.wrong {
+            border-color: #ef476f;
+            background: rgba(239, 71, 111, 0.1);
+        }
+
+        .quiz-feedback {
+            margin-top: 1rem;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        /* MOBILE NAV TOGGLE */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            aside {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 280px;
+                /* By default, hidden completely to the left */
+                transform: translateX(-100%);
+                box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+                transition: transform 0.3s ease;
+                z-index: 1000;
+            }
+            aside.open {
+                /* Slide in */
+                transform: translateX(0);
+            }
+            .menu-toggle { display: block; }
+            header { padding: 1rem; }
+            #content-area { padding: 1rem; }
+            .module-title { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- APP STRUCTURE -->
+    <div id="app">
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h2>Launchpad 🚀</h2>
+                <span class="user-tag">Impetus 2025 • Khushboo</span>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span>Progress</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <ul class="nav-list" id="nav-list">
+                <!-- Nav Items injected by JS -->
+            </ul>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <main>
+            <header>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <div class="header-title">
+                        <h1>Hi, Khushboo! 👋</h1>
+                        <span class="header-subtitle">Target: Impetus Technologies (SDE/DE)</span>
+                    </div>
+                </div>
+                <!-- Desktop Search -->
+                <input type="text" class="search-bar" placeholder="Search (e.g. Cursors)..." id="search-input" onkeyup="handleSearch()">
+            </header>
+
+            <div id="content-area">
+                <div class="motivation-strip" id="daily-quote">
+                    "Consistency is the only algorithm that matters." — Let's crack this interview!
+                </div>
+                
+                <!-- Dynamic Module Content injected here -->
+                <div id="module-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA STORE: The Curriculum ---
+        const modules = [
+            {
+                id: 0,
+                title: "0. Orientation",
+                oneLiner: "Start here: Setting the stage for Impetus.",
+                concept: `
+                    <p>Welcome, Khushboo! This isn't just a tutorial; it's your dashboard for cracking the Impetus SDE/DE interview. Impetus focuses heavily on data engineering, so standard SQL is good, but <strong>PL/SQL is your superpower</strong>.</p>
+                    <p><strong>Why PL/SQL?</strong><br>For data roles, you need to handle ETL (Extract, Transform, Load) processes. SQL fetches data, but PL/SQL processes it logically (loops, conditions) within the database.</p>
+                    <p><strong>How to use this app:</strong></p>
+                    <ul>
+                        <li>Use the sidebar to navigate topics.</li>
+                        <li>Read the <strong>Concept</strong> first.</li>
+                        <li>Study the <strong>Example</strong> (Syntax matters!).</li>
+                        <li>Check the <strong>Interview Tip</strong> (Goldmine for behavioral/technical rounds).</li>
+                        <li>Take the <strong>Quiz</strong> to lock it in.</li>
+                    </ul>
+                `,
+                code: `-- No code here yet! 
+-- Just take a deep breath. 
+-- You got this.`,
+                tip: "In your intro, mention you enjoy 'backend logic and data manipulation'—it aligns perfectly with PL/SQL.",
+                quiz: {
+                    question: "PL/SQL stands for...",
+                    options: ["Procedural Language extension to SQL", "Private Language for SQL", "Processing Library for SQL", "Pre-Link SQL"],
+                    answer: 0
+                }
+            },
+            {
+                id: 1,
+                title: "1. PL/SQL Basics & Structure",
+                oneLiner: "The anatomy of a PL/SQL Block.",
+                concept: `
+                    <p>PL/SQL is a <strong>block-structured</strong> language. Every unit of code is a block.</p>
+                    <p><strong>The Structure:</strong></p>
+                    <ul>
+                        <li><strong>DECLARE</strong> (Optional): Define variables, constants, cursors.</li>
+                        <li><strong>BEGIN</strong> (Mandatory): The execution logic.</li>
+                        <li><strong>EXCEPTION</strong> (Optional): Error handling.</li>
+                        <li><strong>END;</strong> (Mandatory): Closes the block.</li>
+                    </ul>
+                    <p>Remember <code>DBMS_OUTPUT.PUT_LINE</code> is your way to print to the console (like <code>System.out.println</code> or <code>print()</code>).</p>
+                `,
+                code: `DECLARE
+    v_name VARCHAR2(20) := 'Khushboo';
+    v_role VARCHAR2(20) := 'Engineer';
+BEGIN
+    -- Concatenation uses ||
+    DBMS_OUTPUT.PUT_LINE('Candidate: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Target Role: ' || v_role);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Something went wrong!');
+END;
+/`,
+                tip: "If asked 'What is an anonymous block?', say: 'It's a PL/SQL block without a name, not stored in the DB, usually run for one-time scripts.'",
+                quiz: {
+                    question: "Which section of a PL/SQL block is mandatory?",
+                    options: ["DECLARE", "EXCEPTION", "BEGIN and END", "HEADER"],
+                    answer: 2
+                }
+            },
+            {
+                id: 2,
+                title: "2. Variables & Control Flow",
+                oneLiner: "Logic: IF, THEN, LOOPS.",
+                concept: `
+                    <p>Logic is what separates SQL from PL/SQL. You have full control structures.</p>
+                    <p><strong>Conditionals:</strong> <code>IF...THEN...ELSIF...ELSE...END IF;</code></p>
+                    <p><strong>Loops:</strong></p>
+                    <ul>
+                        <li><strong>Basic Loop:</strong> Runs until an <code>EXIT WHEN</code> condition is met.</li>
+                        <li><strong>WHILE Loop:</strong> Runs while condition is true.</li>
+                        <li><strong>FOR Loop:</strong> The favorite! auto-increments a counter.</li>
+                    </ul>
+                `,
+                code: `DECLARE
+    v_counter NUMBER := 1;
+BEGIN
+    -- Simple FOR loop (1 to 5)
+    FOR i IN 1..5 LOOP
+        DBMS_OUTPUT.PUT_LINE('Iteration: ' || i);
+    END LOOP;
+
+    -- Basic Loop
+    LOOP
+        v_counter := v_counter + 1;
+        EXIT WHEN v_counter > 3;
+    END LOOP;
+END;`,
+                tip: "Impetus Interviewer: 'How do you reverse a loop?' Answer: 'FOR i IN REVERSE 1..10 LOOP...'",
+                quiz: {
+                    question: "How do you close an IF statement in PL/SQL?",
+                    options: ["ENDIF;", "END IF;", "CLOSE IF;", "STOP IF;"],
+                    answer: 1
+                }
+            },
+            {
+                id: 3,
+                title: "3. Cursors (The Big Topic)",
+                oneLiner: "Processing rows one by one.",
+                concept: `
+                    <p>SQL is set-based (returns all rows at once). PL/SQL needs to handle rows individually. Enter <strong>Cursors</strong>.</p>
+                    <p><strong>Implicit Cursors:</strong> Created automatically for DML (INSERT, UPDATE, DELETE) and SELECT INTO.</p>
+                    <p><strong>Explicit Cursors:</strong> You define them for queries returning multiple rows.</p>
+                    <p><strong>Lifecycle:</strong> Declare -> Open -> Fetch -> Close.</p>
+                `,
+                code: `DECLARE
+    CURSOR c_emps IS 
+        SELECT first_name, salary FROM employees WHERE department_id = 10;
+    
+    v_name employees.first_name%TYPE;
+    v_sal  employees.salary%TYPE;
+BEGIN
+    OPEN c_emps;
+    LOOP
+        FETCH c_emps INTO v_name, v_sal;
+        EXIT WHEN c_emps%NOTFOUND; -- Crucial exit condition
+        
+        DBMS_OUTPUT.PUT_LINE(v_name || ' earns ' || v_sal);
+    END LOOP;
+    CLOSE c_emps;
+END;`,
+                tip: "Mention the 'Cursor FOR Loop' shortcut. It handles Open, Fetch, and Close automatically. Interviewers love efficiency.",
+                quiz: {
+                    question: "Which attribute checks if a cursor has no more rows?",
+                    options: ["%FOUND", "%NOTFOUND", "%ROWCOUNT", "%ISOPEN"],
+                    answer: 1
+                }
+            },
+            {
+                id: 4,
+                title: "4. Exception Handling",
+                oneLiner: "Don't let the code crash.",
+                concept: `
+                    <p>Errors happen. In PL/SQL, we catch them in the <code>EXCEPTION</code> block.</p>
+                    <p><strong>Common Predefined Exceptions:</strong></p>
+                    <ul>
+                        <li><code>NO_DATA_FOUND</code>: SELECT INTO returns no rows.</li>
+                        <li><code>TOO_MANY_ROWS</code>: SELECT INTO returns more than 1 row.</li>
+                    </ul>
+                    <p>You can also define your own User-Defined exceptions.</p>
+                `,
+                code: `DECLARE
+    v_sal NUMBER;
+BEGIN
+    SELECT salary INTO v_sal FROM employees WHERE employee_id = 99999;
+    -- ID 99999 doesn't exist
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Employee does not exist!');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Unknown error: ' || SQLERRM);
+END;`,
+                tip: "Always mention `SQLCODE` and `SQLERRM` for debugging inside the exception block during interviews.",
+                quiz: {
+                    question: "What error is raised if a SELECT INTO returns 2 rows?",
+                    options: ["NO_DATA_FOUND", "TOO_MANY_ROWS", "VALUE_ERROR", "ZERO_DIVIDE"],
+                    answer: 1
+                }
+            },
+            {
+                id: 5,
+                title: "5. Procedures vs Functions",
+                oneLiner: "Modularize your code.",
+                concept: `
+                    <p>This is the most common interview question.</p>
+                    <p><strong>Procedure:</strong> Performs an action. Can return 0, 1, or many values via OUT parameters. Cannot be called in a SELECT statement.</p>
+                    <p><strong>Function:</strong> Must return a single value. Can be used in a SQL SELECT statement.</p>
+                `,
+                code: `-- Function Example
+CREATE OR REPLACE FUNCTION get_annual_sal(p_sal NUMBER) 
+RETURN NUMBER IS
+BEGIN
+    RETURN p_sal * 12;
+END;
+/
+
+-- Procedure Example
+CREATE OR REPLACE PROCEDURE give_raise(p_id IN NUMBER, p_amount IN NUMBER) IS
+BEGIN
+    UPDATE employees SET salary = salary + p_amount 
+    WHERE employee_id = p_id;
+    COMMIT;
+END;`,
+                tip: "Key distinction: Functions generally compute/retrieve data; Procedures generally execute business logic/DML.",
+                quiz: {
+                    question: "Can a Stored Procedure be called inside a SELECT statement?",
+                    options: ["Yes", "No", "Only if it returns a number", "Only in Oracle 19c"],
+                    answer: 1
+                }
+            },
+            {
+                id: 6,
+                title: "6. Packages",
+                oneLiner: "Grouping logic together.",
+                concept: `
+                    <p>A package is a container for related procedures, functions, variables, and cursors.</p>
+                    <p>It has two parts:</p>
+                    <ol>
+                        <li><strong>Specification (Spec):</strong> The interface (what is available).</li>
+                        <li><strong>Body:</strong> The implementation (the actual code).</li>
+                    </ol>
+                    <p>Benefits: Modularity, Information Hiding, and Better Performance (loaded into memory once).</p>
+                `,
+                code: `CREATE OR REPLACE PACKAGE emp_pkg AS
+    PROCEDURE add_emp(p_name VARCHAR2);
+    FUNCTION get_count RETURN NUMBER;
+END emp_pkg;
+/
+-- The Body would contain the actual code for add_emp and get_count.`,
+                tip: "If asked about benefits, say 'Encapsulation' and 'Performance' (entire package loads into memory when one element is called).",
+                quiz: {
+                    question: "Which part of a package is mandatory?",
+                    options: ["Specification", "Body", "Both", "Neither"],
+                    answer: 0
+                }
+            },
+            {
+                id: 7,
+                title: "7. Triggers",
+                oneLiner: "Automated actions on events.",
+                concept: `
+                    <p>Triggers fire automatically when an event occurs (INSERT, UPDATE, DELETE).</p>
+                    <p><strong>Types:</strong></p>
+                    <ul>
+                        <li><strong>Row Level:</strong> Fires once for each row affected (uses <code>FOR EACH ROW</code>). Access to <code>:OLD</code> and <code>:NEW</code> values.</li>
+                        <li><strong>Statement Level:</strong> Fires once per transaction/statement.</li>
+                    </ul>
+                    <p>Classic use case: Auditing (keeping a history of changes).</p>
+                `,
+                code: `CREATE OR REPLACE TRIGGER trg_audit_emp
+AFTER UPDATE ON employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO emp_audit (emp_id, old_sal, new_sal, change_date)
+    VALUES (:OLD.employee_id, :OLD.salary, :NEW.salary, SYSDATE);
+END;`,
+                tip: "Be careful with triggers: Mention 'Mutating Table Error' (trying to read/write the same table that fired the trigger).",
+                quiz: {
+                    question: "Which keyword allows access to pre-update values in a trigger?",
+                    options: [":PREV", ":OLD", ":BEFORE", ":PAST"],
+                    answer: 1
+                }
+            },
+            {
+                id: 8,
+                title: "8. Collections & Bulk Collect",
+                oneLiner: "Performance boosters.",
+                concept: `
+                    <p>When processing thousands of rows, row-by-row context switching between SQL and PL/SQL engines is slow.</p>
+                    <p><strong>BULK COLLECT:</strong> Fetches multiple rows into a collection (array) in one go.</p>
+                    <p><strong>FORALL:</strong> Sends DML statements in batches.</p>
+                `,
+                code: `DECLARE
+    TYPE t_name_list IS TABLE OF employees.first_name%TYPE;
+    v_names t_name_list;
+BEGIN
+    -- Fetch all names at once into memory array
+    SELECT first_name BULK COLLECT INTO v_names FROM employees;
+    
+    FORALL i IN 1..v_names.COUNT
+        INSERT INTO archive_names VALUES (v_names(i));
+END;`,
+                tip: "This is a Senior/Pro level topic. If you mention 'Context Switching' and 'Bulk Collect' at Impetus, you earn major points.",
+                quiz: {
+                    question: "What replaces the standard LOOP for high-performance DML inserts?",
+                    options: ["FORALL", "BULK LOOP", "FAST LOOP", "BATCH INSERT"],
+                    answer: 0
+                }
+            },
+            {
+                id: 9,
+                title: "9. Performance & Best Practices",
+                oneLiner: "Writing clean, fast code.",
+                concept: `
+                    <p>It's not enough for code to work; it must be efficient.</p>
+                    <ol>
+                        <li>Use <strong>Bind Variables</strong> to prevent hard-parsing.</li>
+                        <li>Use <strong>BULK COLLECT</strong> for large data sets.</li>
+                        <li>Avoid SELECT *; specify columns.</li>
+                        <li>Close cursors explicitly if not using FOR loops.</li>
+                        <li>Use <strong>NOCOPY</strong> hint for passing large structures to procedures.</li>
+                    </ol>
+                `,
+                code: `-- Bad Practice
+SELECT * FROM emp WHERE id = 10;
+
+-- Best Practice
+SELECT first_name, last_name FROM emp WHERE id = :bind_var;`,
+                tip: "Mention 'Explain Plan' as a tool you use to check query cost.",
+                quiz: {
+                    question: "What hint helps pass large collections to procedures faster?",
+                    options: ["FAST_PASS", "NOCOPY", "BY_REF", "QUICK"],
+                    answer: 1
+                }
+            },
+            {
+                id: 10,
+                title: "10. Impetus Interview Zone",
+                oneLiner: "The Final Boss Level.",
+                concept: `
+                    <p>Khushboo, this is specific to service-based/data companies like Impetus.</p>
+                    <p><strong>Common Pattern:</strong> They give you a scenario and ask for the logic (pseudo-code or PL/SQL).</p>
+                    <p><strong>Scenario 1:</strong> "Write a procedure to increase salary by 10% for Dept 10, but handle if the department is empty." (Update + SQL%NOTFOUND check).</p>
+                    <p><strong>Scenario 2:</strong> "Find the 2nd highest salary." (Dense_Rank or Subquery).</p>
+                    <p><strong>Scenario 3:</strong> "How to remove duplicates from a table?" (Delete using RowID).</p>
+                `,
+                code: `-- Remove Duplicates Pattern (Classic Question)
+DELETE FROM employees A
+WHERE ROWID > (
+    SELECT MIN(ROWID) FROM employees B
+    WHERE A.employee_id = B.employee_id
+);`,
+                tip: "Be confident. If you don't know the exact syntax, explain the LOGIC. 'I would open a cursor, loop through rows, check condition X, and update Y'. Logic > Syntax.",
+                quiz: {
+                    question: "Which unique identifier is often used to delete duplicates?",
+                    options: ["PRIMARY KEY", "ROWID", "INDEX_ID", "UNIQUE_ID"],
+                    answer: 1
+                }
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentModuleIndex = 0;
+        let completedModules = JSON.parse(localStorage.getItem('khushboo_plsql_progress')) || [];
+
+        // --- DOM ELEMENTS ---
+        const navList = document.getElementById('nav-list');
+        const moduleContainer = document.getElementById('module-container');
+        const sidebar = document.getElementById('sidebar');
+        const progressBar = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const contentArea = document.getElementById('content-area');
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderSidebar();
+            renderModule(0); // Start at orientation
+            updateProgress();
+        }
+
+        // --- RENDER SIDEBAR ---
+        function renderSidebar() {
+            if (!navList) return;
+            navList.innerHTML = '';
+            modules.forEach((mod, index) => {
+                const li = document.createElement('li');
+                // Accessibility: Make it keyboard focusable and identify as a button/link
+                li.setAttribute('tabindex', '0'); 
+                li.setAttribute('role', 'button');
+                li.setAttribute('aria-label', `Module ${index}: ${mod.title}`);
+                
+                // Add aria-current for the active item
+                if (index === currentModuleIndex) {
+                    li.setAttribute('aria-current', 'true');
+                }
+
+                li.className = `nav-item ${index === currentModuleIndex ? 'active' : ''} ${completedModules.includes(mod.id) ? 'completed' : ''}`;
+                
+                // Click handler
+                li.onclick = () => {
+                    currentModuleIndex = index;
+                    renderModule(index);
+                    renderSidebar(); // re-render to update active class
+                    if(window.innerWidth <= 768) toggleSidebar(); // Close mobile menu
+                };
+
+                // Keyboard handler for Enter or Space
+                li.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault(); // Prevent page scroll on Space
+                        li.click();
+                    }
+                };
+                
+                li.innerHTML = `
+                    <div class="status-dot"></div>
+                    <span>${mod.title.split(':')[0]}</span> <!-- Short title -->
+                `;
+                navList.appendChild(li);
+            });
+        }
+
+        // --- RENDER MODULE ---
+        function renderModule(index) {
+            if (!moduleContainer) return;
+
+            const mod = modules[index];
+            const isDone = completedModules.includes(mod.id);
+            
+            // Scroll top on module switch
+            if (contentArea) contentArea.scrollTop = 0;
+            
+            // Syntax Highlighting (Simulated)
+            const highlightedCode = syntaxHighlight(mod.code);
+
+            const html = `
+                <div class="module-card">
+                    <div class="module-header">
+                        <div>
+                            <h2 class="module-title">${mod.title}</h2>
+                            <span class="one-liner">${mod.oneLiner}</span>
+                        </div>
+                        <button type="button" class="mark-done-btn ${isDone ? 'completed' : ''}" onclick="toggleComplete(${mod.id})">
+                            ${isDone ? '✓ Completed' : '○ Mark as Done'}
+                        </button>
+                    </div>
+
+                    <div class="tabs-container">
+                        <div class="tabs-header">
+                            <button type="button" class="tab-btn active" onclick="switchTab('concept')">Concept</button>
+                            <button type="button" class="tab-btn" onclick="switchTab('code')">Example</button>
+                            <button type="button" class="tab-btn" onclick="switchTab('tip')">Interview Tip</button>
+                            <button type="button" class="tab-btn" onclick="switchTab('quiz')">Quick Quiz</button>
+                        </div>
+
+                        <div id="tab-concept" class="tab-content active">
+                            <div class="concept-text">${mod.concept}</div>
+                        </div>
+
+                        <div id="tab-code" class="tab-content">
+                            <div class="code-wrapper">
+                                <div class="code-header">
+                                    <span>PL/SQL Snippet</span>
+                                    <button type="button" class="copy-btn" onclick="copyCode()">📋 Copy</button>
+                                </div>
+                                <pre id="code-block">${highlightedCode}</pre>
+                            </div>
+                        </div>
+
+                        <div id="tab-tip" class="tab-content">
+                            <div class="interview-tip-card">
+                                <h4>💡 Pro Tip for Impetus</h4>
+                                <p>${mod.tip}</p>
+                            </div>
+                        </div>
+
+                        <div id="tab-quiz" class="tab-content">
+                            <div class="quiz-container">
+                                <h4 style="margin-bottom:1rem;">${mod.quiz.question}</h4>
+                                <div id="quiz-options">
+                                    ${mod.quiz.options.map((opt, i) => `
+                                        <button type="button" class="quiz-option" onclick="checkAnswer(${i}, ${mod.quiz.answer}, this)">${opt}</button>
+                                    `).join('')}
+                                </div>
+                                <div id="quiz-feedback" class="quiz-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            moduleContainer.innerHTML = html;
+        }
+
+        // --- TAB LOGIC ---
+        window.switchTab = function(tabName) {
+            // We map the incoming tabName string (e.g., 'concept') to the specific index of the tab button.
+            // This allows us to highlight the correct button (0: concept, 1: code, 2: tip, 3: quiz).
+            const tabMap = { 'concept': 0, 'code': 1, 'tip': 2, 'quiz': 3 };
+            const targetIndex = tabMap[tabName];
+
+            // 1. Manage Buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            // Remove 'active' class from all buttons to reset state
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Add 'active' class only to the clicked button using the mapped index
+            if (buttons[targetIndex]) {
+                buttons[targetIndex].classList.add('active');
+            }
+
+            // 2. Manage Content
+            // Hide all tab content sections
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Find and show the specific content div matching the requested tab name
+            const targetContent = document.getElementById(`tab-${tabName}`);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+        }
+
+        // --- QUIZ LOGIC ---
+        window.checkAnswer = function(selected, correct, element) {
+            const feedback = document.getElementById('quiz-feedback');
+            const options = document.querySelectorAll('.quiz-option');
+            
+            // Disable clicks
+            if(options) options.forEach(opt => opt.onclick = null);
+
+            if (selected === correct) {
+                element.classList.add('correct');
+                if(feedback) {
+                    feedback.innerText = "Correct! Great job, Khushboo! 🎉";
+                    feedback.style.color = "var(--accent-green)";
+                }
+            } else {
+                element.classList.add('wrong');
+                if(options && options[correct]) options[correct].classList.add('correct'); // Show correct one
+                if(feedback) {
+                    feedback.innerText = "Oops! Check the logic again. 👇";
+                    feedback.style.color = "#ef476f";
+                }
+            }
+        }
+
+        // --- PROGRESS & LOCAL STORAGE ---
+        window.toggleComplete = function(id) {
+            // Visual feedback element reference (the button itself)
+            const btn = document.querySelector('.mark-done-btn');
+
+            if (completedModules.includes(id)) {
+                completedModules = completedModules.filter(m => m !== id);
+            } else {
+                completedModules.push(id);
+                // Feedback: Show "Saved!" briefly if marking as done
+                if(btn) btn.innerText = "✓ Saved!";
+            }
+            localStorage.setItem('khushboo_plsql_progress', JSON.stringify(completedModules));
+            
+            updateProgress();
+            renderSidebar();
+            
+            // If we marked it as done, wait a moment to show "Saved!", then re-render module to update button state properly
+            // Re-rendering will apply the .completed class which triggers the CSS animation
+            if (completedModules.includes(id)) {
+                setTimeout(() => {
+                    renderModule(currentModuleIndex);
+                }, 800);
+            } else {
+                renderModule(currentModuleIndex);
+            }
+        }
+
+        function updateProgress() {
+            if(!progressBar || !progressPercent) return;
+            const percent = Math.round((completedModules.length / modules.length) * 100);
+            progressBar.style.width = `${percent}%`;
+            progressPercent.innerText = `${percent}%`;
+        }
+
+        // --- UTILS ---
+        window.copyCode = function() {
+            // Get raw text from data, not innerHTML to avoid HTML tags
+            const rawCode = modules[currentModuleIndex].code;
+            navigator.clipboard.writeText(rawCode).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                if(btn) {
+                    btn.innerText = "✅ Copied!";
+                    setTimeout(() => btn.innerText = "📋 Copy", 2000);
+                }
+            });
+        }
+
+        window.toggleSidebar = function() {
+            if(sidebar) sidebar.classList.toggle('open');
+        }
+
+        window.handleSearch = function() {
+            const searchInput = document.getElementById('search-input');
+            if(!searchInput) return;
+            
+            const term = searchInput.value.toLowerCase();
+            
+            // Improvement: If search is cleared or too short, reset to home
+            if (term.length < 2) {
+                if (currentModuleIndex !== 0) {
+                    currentModuleIndex = 0;
+                    renderModule(0);
+                    renderSidebar();
+                }
+                return;
+            }
+
+            // Find first module containing term
+            const foundIndex = modules.findIndex(m => 
+                m.title.toLowerCase().includes(term) || 
+                m.concept.toLowerCase().includes(term) ||
+                m.code.toLowerCase().includes(term)
+            );
+
+            if (foundIndex !== -1) {
+                currentModuleIndex = foundIndex;
+                renderModule(foundIndex);
+                renderSidebar();
+            } else {
+                if(moduleContainer) {
+                    // Feedback if no module found
+                    moduleContainer.innerHTML = `
+                        <div class="module-card" style="text-align: center; color: var(--text-muted);">
+                            <h3>No matching module found...</h3>
+                            <p>Try searching for "Cursor", "Trigger", or "Loop"</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // --- SIMPLE SYNTAX HIGHLIGHTER ---
+        function syntaxHighlight(code) {
+            // This is a basic regex-based highlighter for visual effect
+            let html = code
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            const keywords = /\b(DECLARE|BEGIN|EXCEPTION|END|IF|THEN|ELSE|ELSIF|LOOP|WHILE|FOR|EXIT|WHEN|OPEN|FETCH|CLOSE|CREATE|OR|REPLACE|PROCEDURE|FUNCTION|RETURN|IS|AS|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|COMMIT|ROLLBACK|TRIGGER|TYPE|TABLE|OF|INDEX|BY|BULK|COLLECT|FORALL)\b/g;
+            const functions = /\b(DBMS_OUTPUT\.PUT_LINE|TO_CHAR|TO_DATE|NVL|COUNT|MIN|MAX|AVG|SUM)\b/g;
+            const numbers = /\b\d+\b/g;
+            const strings = /'[^']*'/g;
+            const comments = /--.*/g;
+
+            // Apply highlighting (Order matters!)
+            html = html.replace(comments, match => `<span class="sh-comment">${match}</span>`);
+            
+            // Re-run safely assuming simple inputs
+            html = html
+                .replace(keywords, match => `<span class="sh-keyword">${match}</span>`)
+                .replace(functions, match => `<span class="sh-func">${match}</span>`)
+                .replace(numbers, match => `<span class="sh-number">${match}</span>`);
+            
+            // Strings (handle AFTER keywords so keywords inside strings aren't colored)
+            html = html.replace(strings, match => `<span class="sh-string">${match}</span>`);
+
+            return html;
+        }
+
+        // Run App
+        init();
+
+    </script>
+</body>
+</html>
